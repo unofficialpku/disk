@@ -42,7 +42,7 @@ func TestConnectLoginRestoreAndFailures(t *testing.T) {
 		case "/iaaa/oauth.jsp":
 			fmt.Fprint(w, "login")
 		case "/iaaa/getPublicKey.do":
-			_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "key": public})
+			_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "key": public, "version": "202612"})
 		case "/iaaa/isShowCode.do":
 			fmt.Fprint(w, `{"success":false}`)
 		case "/iaaa/isMobileAuthen.do":
@@ -51,8 +51,8 @@ func TestConnectLoginRestoreAndFailures(t *testing.T) {
 			_ = r.ParseForm()
 			encrypted, _ := base64.StdEncoding.DecodeString(r.Form.Get("password"))
 			plain, err := rsa.DecryptPKCS1v15(rand.Reader, key, encrypted)
-			if err != nil || string(plain) != "test-password" || r.Form.Get("otpCode") != "123456" {
-				t.Error("wrong encrypted password or OTP")
+			if err != nil || string(plain) != "test-password" || r.Form.Get("otpCode") != "123456" || r.Form.Get("keyVersion") != "202612" {
+				t.Error("wrong encrypted password, OTP or key version")
 				http.Error(w, "bad login", 401)
 				return
 			}
