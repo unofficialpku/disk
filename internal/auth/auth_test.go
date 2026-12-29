@@ -111,7 +111,7 @@ func TestIAAASSOLoginWithOTP(t *testing.T) {
 			}
 			fmt.Fprint(w, "IAAA login")
 		case "/iaaa/getPublicKey.do":
-			json.NewEncoder(w).Encode(map[string]any{"success": true, "key": public})
+			json.NewEncoder(w).Encode(map[string]any{"success": true, "key": public, "version": "202612"})
 		case "/iaaa/isShowCode.do":
 			fmt.Fprint(w, `{"success":false}`)
 		case "/iaaa/isMobileAuthen.do":
@@ -123,7 +123,7 @@ func TestIAAASSOLoginWithOTP(t *testing.T) {
 			if err := r.ParseForm(); err != nil {
 				t.Error(err)
 			}
-			if r.Form.Get("userName") != "test-account" || r.Form.Get("otpCode") != "123456" || r.Form.Get("appid") != "anyshare" {
+			if r.Form.Get("userName") != "test-account" || r.Form.Get("otpCode") != "123456" || r.Form.Get("appid") != "anyshare" || r.Form.Get("keyVersion") != "202612" {
 				t.Error("incorrect IAAA login fields")
 			}
 			checkPassword(t, key, r.Form.Get("password"))

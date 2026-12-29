@@ -379,6 +379,7 @@ func (s *Session) loginIAAA(ctx context.Context, c Credentials, page pageProps) 
 	var keyInfo struct {
 		Success bool   `json:"success"`
 		Key     string `json:"key"`
+		Version string `json:"version"`
 	}
 	if err = json.Unmarshal(b, &keyInfo); err != nil {
 		return err
@@ -444,7 +445,7 @@ func (s *Session) loginIAAA(ctx context.Context, c Credentials, page pageProps) 
 			return err
 		}
 	}
-	b, _, err = s.form(ctx, s.iaaa.String()+"/iaaa/oauthlogin.do", url.Values{"appid": {values.Get("appID")}, "userName": {c.Username}, "password": {password}, "randCode": {c.Captcha}, "smsCode": {c.SMS}, "otpCode": {c.OTP}, "remTrustChk": {"false"}, "redirUrl": {redirect.String()}})
+	b, _, err = s.form(ctx, s.iaaa.String()+"/iaaa/oauthlogin.do", url.Values{"appid": {values.Get("appID")}, "userName": {c.Username}, "password": {password}, "keyVersion": {keyInfo.Version}, "randCode": {c.Captcha}, "smsCode": {c.SMS}, "otpCode": {c.OTP}, "remTrustChk": {"false"}, "redirUrl": {redirect.String()}})
 	if err != nil {
 		return err
 	}
